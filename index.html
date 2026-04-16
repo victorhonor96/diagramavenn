@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Venn Interativo Real</title>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/venn.js@0.2.20/venn.min.js"></script>
+
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+  }
+
+  #venn {
+    width: 420px;
+    height: 350px;
+    margin: auto;
+  }
+
+  .venn-area path {
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .venn-area:hover path {
+    fill-opacity: 0.8 !important;
+  }
+
+  #info {
+    margin-top: 20px;
+    font-size: 18px;
+  }
+
+  input {
+    width: 60px;
+    margin: 3px;
+  }
+</style>
+</head>
+
+<body>
+
+<h2>Venn Interativo (Regiões Reais)</h2>
+
+<div>
+  A: <input id="A" value="10">
+  B: <input id="B" value="20">
+  C: <input id="C" value="15"><br>
+
+  AB: <input id="AB" value="5">
+  AC: <input id="AC" value="3">
+  BC: <input id="BC" value="4">
+  ABC: <input id="ABC" value="2"><br>
+
+  <button onclick="render()">Atualizar</button>
+</div>
+
+<div id="venn"></div>
+<div id="info">Clique em uma região</div>
+
+<script>
+function getVal(id) {
+  return parseFloat(document.getElementById(id).value) || 0;
+}
+
+function render() {
+  const sets = [
+    { sets: ["A"], size: getVal("A") },
+    { sets: ["B"], size: getVal("B") },
+    { sets: ["C"], size: getVal("C") },
+
+    { sets: ["A","B"], size: getVal("AB") },
+    { sets: ["A","C"], size: getVal("AC") },
+    { sets: ["B","C"], size: getVal("BC") },
+
+    { sets: ["A","B","C"], size: getVal("ABC") }
+  ];
+
+  d3.select("#venn").selectAll("*").remove();
+
+  const chart = venn.VennDiagram();
+  d3.select("#venn").datum(sets).call(chart);
+
+  d3.selectAll(".venn-area")
+    .on("click", function(event, d) {
+      const nome = d.sets.join(" ∩ ");
+      document.getElementById("info").innerHTML =
+        `Região ${nome} → Valor: ${d.size}`;
+    })
+    .on("mouseover", function() {
+      d3.select(this).select("path").style("stroke-width", 3);
+    })
+    .on("mouseout", function() {
+      d3.select(this).select("path").style("stroke-width", 1);
+    });
+}
+
+// render inicial
+render();
+</script>
+
+</body>
+</html>
